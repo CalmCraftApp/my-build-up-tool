@@ -91,59 +91,25 @@ create policy "Allow all"
   using (true)
   with check (true);
 
--- project_tasks
-create table my_build_up_tool.project_tasks (
-  id uuid primary key default gen_random_uuid(),
-  plan_text text not null default '',
-  impl_status text not null default 'none' check (impl_status in ('none', 'in_progress', 'done')),
-  fix_status text not null default 'none' check (fix_status in ('none', 'in_progress', 'done')),
-  marketing_edit_status text not null default 'none' check (marketing_edit_status in ('none', 'in_progress', 'done')),
-  legal_sg_status text not null default 'none' check (legal_sg_status in ('none', 'in_progress', 'done')),
-  position integer not null default 0,
-  memo1 text not null default '',
-  memo2 text not null default '',
-  created_at timestamptz not null default now()
-);
+-- project_tasks と non_business_tasks (旧「タスク」タブ: 事業/事業外) は削除済み。
+-- 既存DBに対しては下記を実行してテーブルを削除すること:
+-- drop table if exists my_build_up_tool.project_tasks;
+-- drop table if exists my_build_up_tool.non_business_tasks;
 
--- 既存DBに対しては下記を実行してカラムを追加・削除すること:
--- alter table my_build_up_tool.project_tasks add column if not exists fix_status text not null default 'none' check (fix_status in ('none', 'done'));
--- alter table my_build_up_tool.project_tasks add column if not exists marketing_prep_status text not null default 'none' check (marketing_prep_status in ('none', 'done'));
--- alter table my_build_up_tool.project_tasks add column if not exists marketing_edit_status text not null default 'none' check (marketing_edit_status in ('none', 'done'));
--- alter table my_build_up_tool.project_tasks drop column if exists marketing_status;
--- alter table my_build_up_tool.project_tasks add column if not exists memo1 text not null default '';
--- alter table my_build_up_tool.project_tasks add column if not exists memo2 text not null default '';
--- alter table my_build_up_tool.project_tasks drop constraint if exists project_tasks_impl_status_check;
--- alter table my_build_up_tool.project_tasks add constraint project_tasks_impl_status_check check (impl_status in ('none', 'in_progress', 'done'));
--- alter table my_build_up_tool.project_tasks drop constraint if exists project_tasks_fix_status_check;
--- alter table my_build_up_tool.project_tasks add constraint project_tasks_fix_status_check check (fix_status in ('none', 'in_progress', 'done'));
--- alter table my_build_up_tool.project_tasks drop constraint if exists project_tasks_marketing_prep_status_check;
--- alter table my_build_up_tool.project_tasks add constraint project_tasks_marketing_prep_status_check check (marketing_prep_status in ('none', 'in_progress', 'done'));
--- alter table my_build_up_tool.project_tasks drop constraint if exists project_tasks_marketing_edit_status_check;
--- alter table my_build_up_tool.project_tasks add constraint project_tasks_marketing_edit_status_check check (marketing_edit_status in ('none', 'in_progress', 'done'));
--- alter table my_build_up_tool.project_tasks drop column if exists marketing_prep_status;
--- alter table my_build_up_tool.project_tasks add column if not exists legal_sg_status text not null default 'none' check (legal_sg_status in ('none', 'in_progress', 'done'));
-
-alter table my_build_up_tool.project_tasks enable row level security;
-
-create policy "Allow all"
-  on my_build_up_tool.project_tasks for all
-  using (true)
-  with check (true);
-
--- non_business_tasks (タスクページの「事業外」タブ用。日付に紐づかないシンプルなチェックリスト)
-create table my_build_up_tool.non_business_tasks (
+-- recurring_tasks (ホーム画面の「日々のタスク」。日付に紐づかないテンプレート一覧。
+-- 「タスクに追加」ボタンでその日の daily_tasks にテキストをコピーするだけなので、
+-- 後から編集しても既にコピー済みの daily_tasks 側には影響しない)
+create table my_build_up_tool.recurring_tasks (
   id uuid primary key default gen_random_uuid(),
   task_text text not null,
-  done boolean not null default false,
   position integer not null default 0,
-  checked_at timestamptz,
   created_at timestamptz not null default now()
 );
 
-alter table my_build_up_tool.non_business_tasks enable row level security;
+alter table my_build_up_tool.recurring_tasks enable row level security;
 
 create policy "Allow all"
-  on my_build_up_tool.non_business_tasks for all
+  on my_build_up_tool.recurring_tasks for all
   using (true)
   with check (true);
 

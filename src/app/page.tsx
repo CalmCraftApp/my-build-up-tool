@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState, useCallback } from "react";
 import { getTodayJST, formatDateJST, getDaysUntilJST, addDaysJST } from "@/lib/date-utils";
 
@@ -14,6 +13,12 @@ type Task = {
 type Title = {
   id: string;
   title: string;
+  position: number;
+};
+
+type RecurringTask = {
+  id: string;
+  task_text: string;
   position: number;
 };
 
@@ -53,6 +58,131 @@ export default function HomePage() {
   const [workMinutes, setWorkMinutes] = useState("");
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(true);
+  const [recurringTasks, setRecurringTasks] = useState<RecurringTask[]>([]);
+  const [newRecurringTask, setNewRecurringTask] = useState("");
+  const [editingRecurringId, setEditingRecurringId] = useState<string | null>(null);
+  const [editRecurringText, setEditRecurringText] = useState("");
+  const [dragRecurringId, setDragRecurringId] = useState<string | null>(null);
+  const [addedRecurringId, setAddedRecurringId] = useState<string | null>(null);
+
+  const fetchRecurringTasks = useCallback(async () => {
+    const res = await fetch("/api/recurring-tasks");
+    const data: RecurringTask[] = await res.json();
+    setRecurringTasks(data ?? []);
+  }, []);
+
+  useEffect(() => {
+    fetchRecurringTasks();
+  }, [fetchRecurringTasks]);
+
+  async function addRecurringTask(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newRecurringTask.trim()) return;
+
+    const res = await fetch("/api/recurring-tasks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ task_text: newRecurringTask.trim() }),
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      setRecurringTasks((prev) => [...prev, data]);
+      setNewRecurringTask("");
+    }
+  }
+
+  async function deleteRecurringTask(id: string) {
+    const res = await fetch(`/api/recurring-tasks/${id}`, { method: "DELETE" });
+
+    if (res.ok) {
+      setRecurringTasks((prev) => prev.filter((t) => t.id !== id));
+    }
+  }
+
+  async function updateRecurringTask(id: string) {
+    if (!editRecurringText.trim()) return;
+    const res = await fetch(`/api/recurring-tasks/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ task_text: editRecurringText.trim() }),
+    });
+
+    if (res.ok) {
+      setRecurringTasks((prev) =>
+        prev.map((t) =>
+          t.id === id ? { ...t, task_text: editRecurringText.trim() } : t
+        )
+      );
+      setEditingRecurringId(null);
+      setEditRecurringText("");
+    }
+  }
+
+  async function persistRecurringOrder(ordered: RecurringTask[]) {
+    await fetch("/api/recurring-tasks/reorder", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderedIds: ordered.map((t) => t.id) }),
+    });
+  }
+
+  function moveRecurringTask(id: string, direction: -1 | 1) {
+    setRecurringTasks((prev) => {
+      const index = prev.findIndex((t) => t.id === id);
+      const targetIndex = index + direction;
+      if (index === -1 || targetIndex < 0 || targetIndex >= prev.length) {
+        return prev;
+      }
+      const updated = [...prev];
+      [updated[index], updated[targetIndex]] = [updated[targetIndex], updated[index]];
+      persistRecurringOrder(updated);
+      return updated;
+    });
+  }
+
+  function handleRecurringDragStart(id: string) {
+    setDragRecurringId(id);
+  }
+
+  function handleRecurringDragOver(e: React.DragEvent, overId: string) {
+    e.preventDefault();
+    if (!dragRecurringId || dragRecurringId === overId) return;
+
+    setRecurringTasks((prev) => {
+      const dragIndex = prev.findIndex((t) => t.id === dragRecurringId);
+      const overIndex = prev.findIndex((t) => t.id === overId);
+      if (dragIndex === -1 || overIndex === -1) return prev;
+
+      const updated = [...prev];
+      const [moved] = updated.splice(dragIndex, 1);
+      updated.splice(overIndex, 0, moved);
+      return updated;
+    });
+  }
+
+  function handleRecurringDrop(e: React.DragEvent) {
+    e.preventDefault();
+    setDragRecurringId(null);
+    persistRecurringOrder(recurringTasks);
+  }
+
+  async function addRecurringToToday(recurringId: string, taskText: string) {
+    const res = await fetch("/api/tasks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date_jst: selectedDate, task_text: taskText }),
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      setTasks((prev) => [...prev, data]);
+      setAddedRecurringId(recurringId);
+      setTimeout(() => {
+        setAddedRecurringId((prev) => (prev === recurringId ? null : prev));
+      }, 1500);
+    }
+  }
 
   const fetchData = useCallback(async () => {
     const res = await fetch(`/api/day?date=${selectedDate}`);
@@ -374,17 +504,6 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
-      <div className="mx-auto max-w-sm overflow-hidden rounded-lg">
-        <Image
-          src="/images/roadmap.jpeg"
-          alt="ロードマップ"
-          width={2752}
-          height={1536}
-          className="h-auto w-full"
-          priority
-        />
-      </div>
-
       <div className="text-center space-y-1">
         <p className="text-sm font-bold text-gray-600">
           2027年3月31日まで あと{getDaysUntilJST("2027-03-31")}日
@@ -489,6 +608,96 @@ export default function HomePage() {
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             placeholder="今日やること..."
+            className="flex-1 rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="rounded bg-gray-700 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 whitespace-nowrap"
+          >
+            追加
+          </button>
+        </form>
+      </div>
+
+      <div className="space-y-2">
+        <h3 className="text-sm font-bold">日々のタスク</h3>
+        {recurringTasks.map((rt) => (
+          <div
+            key={rt.id}
+            draggable
+            onDragStart={() => handleRecurringDragStart(rt.id)}
+            onDragOver={(e) => handleRecurringDragOver(e, rt.id)}
+            onDrop={handleRecurringDrop}
+            onDragEnd={handleRecurringDrop}
+            className={`flex items-center gap-3 rounded border border-gray-200 px-3 py-2 hover:bg-gray-50 cursor-move ${
+              dragRecurringId === rt.id ? "opacity-50" : ""
+            }`}
+          >
+            {editingRecurringId === rt.id ? (
+              <form
+                onSubmit={(e) => { e.preventDefault(); updateRecurringTask(rt.id); }}
+                className="flex flex-1 gap-2"
+              >
+                <input
+                  type="text"
+                  value={editRecurringText}
+                  onChange={(e) => setEditRecurringText(e.target.value)}
+                  autoFocus
+                  className="flex-1 rounded border border-gray-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none"
+                />
+                <button type="submit" className="text-xs text-blue-600 hover:underline">保存</button>
+                <button type="button" onClick={() => setEditingRecurringId(null)} className="text-xs text-gray-400 hover:underline">取消</button>
+              </form>
+            ) : (
+              <>
+                <span draggable={false} className="flex-1 text-sm font-medium select-text">
+                  {rt.task_text}
+                </span>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => moveRecurringTask(rt.id, -1)}
+                    className="text-xs text-gray-400 hover:text-blue-600 px-1"
+                    aria-label="上へ"
+                  >
+                    ▲
+                  </button>
+                  <button
+                    onClick={() => moveRecurringTask(rt.id, 1)}
+                    className="text-xs text-gray-400 hover:text-blue-600 px-1"
+                    aria-label="下へ"
+                  >
+                    ▼
+                  </button>
+                  <button
+                    onClick={() => { setEditingRecurringId(rt.id); setEditRecurringText(rt.task_text); }}
+                    className="text-xs text-gray-400 hover:text-blue-600 px-1"
+                  >
+                    編集
+                  </button>
+                  <button
+                    onClick={() => deleteRecurringTask(rt.id)}
+                    className="text-xs text-gray-400 hover:text-red-600 px-1"
+                  >
+                    削除
+                  </button>
+                  <button
+                    onClick={() => addRecurringToToday(rt.id, rt.task_text)}
+                    className="text-xs text-gray-400 hover:text-blue-600 px-1 whitespace-nowrap"
+                  >
+                    {addedRecurringId === rt.id ? "✓ 追加" : "タスクに追加"}
+                  </button>
+                  <span className="text-gray-300 select-none px-1">⠿</span>
+                </div>
+              </>
+            )}
+          </div>
+        ))}
+        <form onSubmit={addRecurringTask} className="flex gap-2">
+          <input
+            type="text"
+            value={newRecurringTask}
+            onChange={(e) => setNewRecurringTask(e.target.value)}
+            placeholder="日々のタスクを入力..."
             className="flex-1 rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           />
           <button

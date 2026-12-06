@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
 
   const results = await Promise.all(
     orderedIds.map((id, index) =>
-      supabase.from("non_business_tasks").update({ position: index }).eq("id", id)
+      supabase.from("recurring_tasks").update({ position: index }).eq("id", id)
     )
   );
 

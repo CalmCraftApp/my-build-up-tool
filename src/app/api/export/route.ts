@@ -2,16 +2,10 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatDateJST, getTodayJST } from "@/lib/date-utils";
 
-function statusLabel(status: string): string {
-  if (status === "done") return "終了";
-  if (status === "in_progress") return "途中";
-  return "未着手";
-}
-
 export async function GET() {
   const supabase = createAdminClient();
 
-  const [titlesRes, tasksRes, restRes, workRes, projectRes, nonBizRes] =
+  const [titlesRes, tasksRes, restRes, workRes] =
     await Promise.all([
       supabase
         .from("daily_titles")
@@ -31,24 +25,12 @@ export async function GET() {
         .from("work_hours")
         .select("date_jst, work_hours_part, work_minutes_part, comment")
         .order("date_jst", { ascending: true }),
-      supabase
-        .from("project_tasks")
-        .select(
-          "plan_text, impl_status, fix_status, marketing_edit_status, legal_sg_status, memo1, memo2, position"
-        )
-        .order("position", { ascending: true }),
-      supabase
-        .from("non_business_tasks")
-        .select("task_text, done, position")
-        .order("position", { ascending: true }),
     ]);
 
   const titles = titlesRes.data ?? [];
   const tasks = tasksRes.data ?? [];
   const restDays = restRes.data ?? [];
   const workHours = workRes.data ?? [];
-  const projectTasks = projectRes.data ?? [];
-  const nonBusinessTasks = nonBizRes.data ?? [];
 
   const dateSet = new Set<string>();
   titles.forEach((t) => dateSet.add(t.date_jst));
@@ -120,29 +102,6 @@ export async function GET() {
 
     lines.push("");
   }
-
-  lines.push("");
-  lines.push("■ タスク表(事業)");
-  lines.push("");
-  projectTasks.forEach((p, i) => {
-    lines.push(`${i + 1}. ${p.plan_text || "(無題)"}`);
-    lines.push(
-      `   実装:${statusLabel(p.impl_status)} / 設定〜修正:${statusLabel(
-        p.fix_status
-      )} / マ完了:${statusLabel(
-        p.marketing_edit_status
-      )} / 法スG設定完了:${statusLabel(p.legal_sg_status)}`
-    );
-    if (p.memo1) lines.push(`   メモ➀: ${p.memo1}`);
-    if (p.memo2) lines.push(`   メモ➁: ${p.memo2}`);
-  });
-
-  lines.push("");
-  lines.push("■ タスク表(事業外)");
-  lines.push("");
-  nonBusinessTasks.forEach((t) => {
-    lines.push(`${t.done ? "[x]" : "[ ]"} ${t.task_text}`);
-  });
 
   const body = lines.join("\n");
 

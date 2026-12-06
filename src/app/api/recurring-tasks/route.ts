@@ -4,9 +4,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export async function GET() {
   const supabase = createAdminClient();
   const { data, error } = await supabase
-    .from("non_business_tasks")
-    .select("id, task_text, done, position")
-    .order("position", { ascending: true });
+    .from("recurring_tasks")
+    .select("id, task_text, position")
+    .order("position", { ascending: true })
+    .order("created_at", { ascending: true });
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
   const supabase = createAdminClient();
 
   const { data: maxRow } = await supabase
-    .from("non_business_tasks")
+    .from("recurring_tasks")
     .select("position")
     .order("position", { ascending: false })
     .limit(1)
@@ -35,9 +36,9 @@ export async function POST(request: NextRequest) {
   const nextPosition = (maxRow?.position ?? -1) + 1;
 
   const { data, error } = await supabase
-    .from("non_business_tasks")
+    .from("recurring_tasks")
     .insert({ task_text: task_text.trim(), position: nextPosition })
-    .select("id, task_text, done, position")
+    .select("id, task_text, position")
     .single();
 
   if (error) {
