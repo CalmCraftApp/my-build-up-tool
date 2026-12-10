@@ -349,7 +349,9 @@ export default function CalendarPage() {
               )}
 
             {day.comment && (
-              <p className="text-xs text-gray-600 mt-1">{day.comment}</p>
+              <p className="text-xs text-gray-600 mt-1 whitespace-pre-wrap">
+                {day.comment}
+              </p>
             )}
           </div>
         );
