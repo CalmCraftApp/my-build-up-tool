@@ -515,7 +515,9 @@ export default function HomePage() {
         <p className="text-base font-bold text-gray-600">
           2027年5月26日の月5万達成まで：残り
           {getMonthsDaysUntilJST("2027-05-26").months}か月
-          {getMonthsDaysUntilJST("2027-05-26").days}日
+          <span className="text-rose-500">
+            {getMonthsDaysUntilJST("2027-05-26").days}日
+          </span>
         </p>
         <span className="text-3xl font-bold">{totalPoints}積上完了</span>
       </div>
