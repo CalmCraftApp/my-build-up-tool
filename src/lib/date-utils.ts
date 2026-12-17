@@ -39,3 +39,28 @@ export function getMonthsUntilJST(targetYearMonthStr: string): number {
   const [cy, cm] = getTodayJST().split("-").map(Number);
   return (ty * 12 + tm) - (cy * 12 + cm);
 }
+
+export function getYearsMonthsUntilJST(
+  targetYearMonthStr: string
+): { years: number; months: number } {
+  const totalMonths = getMonthsUntilJST(targetYearMonthStr);
+  return {
+    years: Math.floor(totalMonths / 12),
+    months: totalMonths % 12,
+  };
+}
+
+export function getMonthsDaysUntilJST(
+  targetDateStr: string
+): { months: number; days: number } {
+  const [ty, tm, td] = targetDateStr.split("-").map(Number);
+  const [cy, cm, cd] = getTodayJST().split("-").map(Number);
+  let months = (ty * 12 + tm) - (cy * 12 + cm);
+  if (td < cd) months -= 1;
+  const base = new Date(cy, cm - 1, cd);
+  base.setMonth(base.getMonth() + months);
+  const baseUTC = Date.UTC(base.getFullYear(), base.getMonth(), base.getDate());
+  const targetUTC = Date.UTC(ty, tm - 1, td);
+  const days = Math.round((targetUTC - baseUTC) / 86400000);
+  return { months, days };
+}

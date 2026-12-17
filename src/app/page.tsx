@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { getTodayJST, formatDateJST, getDaysUntilJST, getMonthsUntilJST, addDaysJST } from "@/lib/date-utils";
+import { getTodayJST, formatDateJST, getDaysUntilJST, getYearsMonthsUntilJST, getMonthsDaysUntilJST, addDaysJST } from "@/lib/date-utils";
 
 type Task = {
   id: string;
@@ -506,10 +506,16 @@ export default function HomePage() {
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
       <div className="text-center space-y-1">
         <p className="text-lg font-bold text-gray-600">
-          2031年2月の借金完済まで：残り{getMonthsUntilJST("2031-02")}か月
+          2031年2月の借金完済まで：残り
+          {getYearsMonthsUntilJST("2031-02").years}年
+          {getYearsMonthsUntilJST("2031-02").months}か月
+          <br />
+          月4万2千円を維持/再借入れしない
         </p>
         <p className="text-lg font-bold text-gray-600">
-          2027年5月26日の月5万達成まで：残り{getDaysUntilJST("2027-05-26")}日
+          2027年5月26日の月5万達成まで：残り
+          {getMonthsDaysUntilJST("2027-05-26").months}か月
+          {getMonthsDaysUntilJST("2027-05-26").days}日
         </p>
         <span className="text-3xl font-bold">{totalPoints}積上完了</span>
       </div>
