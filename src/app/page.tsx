@@ -506,16 +506,18 @@ export default function HomePage() {
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
       <div className="text-center space-y-1">
         <p className="text-base font-bold text-gray-600">
-          2031年2月の借金完済まで：残り
-          {getYearsMonthsUntilJST("2031-02").years}年
-          {getYearsMonthsUntilJST("2031-02").months}か月
+          2031年2月の借金完済まで：
+          <span className="text-rose-500">
+            残り{getYearsMonthsUntilJST("2031-02").years}年
+            {getYearsMonthsUntilJST("2031-02").months}か月
+          </span>
           <br />
           月4万2千円を維持/再借入れしない
         </p>
         <p className="text-base font-bold text-gray-600">
-          2027年5月26日の月5万達成まで：残り
-          {getMonthsDaysUntilJST("2027-05-26").months}か月
+          2027年5月26日の月5万達成まで：
           <span className="text-rose-500">
+            残り{getMonthsDaysUntilJST("2027-05-26").months}か月
             {getMonthsDaysUntilJST("2027-05-26").days}日
           </span>
         </p>
