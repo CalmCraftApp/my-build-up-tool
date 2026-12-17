@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { getTodayJST, formatDateJST, getDaysUntilJST, addDaysJST } from "@/lib/date-utils";
+import { getTodayJST, formatDateJST, getDaysUntilJST, getMonthsUntilJST, addDaysJST } from "@/lib/date-utils";
 
 type Task = {
   id: string;
@@ -505,8 +505,11 @@ export default function HomePage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
       <div className="text-center space-y-1">
-        <p className="text-sm font-bold text-gray-600">
-          2027年3月31日まで あと{getDaysUntilJST("2027-03-31")}日
+        <p className="text-lg font-bold text-gray-600">
+          2031年2月の借金完済まで：残り{getMonthsUntilJST("2031-02")}か月
+        </p>
+        <p className="text-lg font-bold text-gray-600">
+          2027年5月26日の月5万達成まで：残り{getDaysUntilJST("2027-05-26")}日
         </p>
         <span className="text-3xl font-bold">{totalPoints}積上完了</span>
       </div>

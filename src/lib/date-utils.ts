@@ -33,3 +33,9 @@ export function getDaysUntilJST(targetDateStr: string): number {
   const currentUTC = Date.UTC(cy, cm - 1, cd);
   return Math.round((targetUTC - currentUTC) / 86400000);
 }
+
+export function getMonthsUntilJST(targetYearMonthStr: string): number {
+  const [ty, tm] = targetYearMonthStr.split("-").map(Number);
+  const [cy, cm] = getTodayJST().split("-").map(Number);
+  return (ty * 12 + tm) - (cy * 12 + cm);
+}
