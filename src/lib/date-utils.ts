@@ -43,7 +43,9 @@ export function getMonthsUntilJST(targetYearMonthStr: string): number {
 export function getYearsMonthsUntilJST(
   targetYearMonthStr: string
 ): { years: number; months: number } {
-  const totalMonths = getMonthsUntilJST(targetYearMonthStr);
+  const [ty, tm] = targetYearMonthStr.split("-").map(Number);
+  const [cy, cm] = getTodayJST().split("-").map(Number);
+  const totalMonths = (ty * 12 + tm) - (cy * 12 + cm) + 1;
   return {
     years: Math.floor(totalMonths / 12),
     months: totalMonths % 12,
