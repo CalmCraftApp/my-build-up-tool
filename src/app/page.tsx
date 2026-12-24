@@ -36,6 +36,49 @@ type DayResponse = {
   titles: Title[];
 };
 
+const LIFE_MILESTONES: { date: string; lines: string[] }[] = [
+  {
+    date: "2026年12月23日（40歳）：現在",
+    lines: ["事業、恋愛、親孝行の3つを目標に動き出す"],
+  },
+  {
+    date: "2027年1月（40歳）",
+    lines: ["家計が少し安定し、ウィズを始めた"],
+  },
+  {
+    date: "2027年10月27日まで（40歳のうち）",
+    lines: ["SaaS事業で安定して月5万円を稼いだ"],
+  },
+  {
+    date: "41歳まで",
+    lines: ["最高のセフレと定期的に最高のセックスをした"],
+  },
+  {
+    date: "2029年12月23日（43歳）",
+    lines: [
+      "月手取り100万円、月売上250万円を達成",
+      "親をロサンゼルスのドジャース観戦に連れて行った",
+      "（大谷翔平は35歳、10年契約の6年目）",
+    ],
+  },
+  {
+    date: "2032年12月23日（46歳）",
+    lines: [
+      "月手取り200万円、月売上500万円を達成",
+      "バイトを完全に辞める",
+      "大津に移住する（ネバーランド大津グランベイ）",
+    ],
+  },
+  {
+    date: "2057年12月23日（71歳）：男性の健康寿命",
+    lines: [
+      "精神的にも経済的にも豊か",
+      "心配がゼロで、ストレスのない生活",
+      "時間、お金、人間関係の自由がある",
+    ],
+  },
+];
+
 export default function HomePage() {
   const today = getTodayJST();
 
@@ -504,6 +547,19 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
+      <div className="space-y-4 rounded border border-gray-200 bg-gray-50 p-4">
+        {LIFE_MILESTONES.map((m, i) => (
+          <div key={i}>
+            <p className="text-sm font-bold text-gray-800">{m.date}</p>
+            {m.lines.map((line, j) => (
+              <p key={j} className="text-sm text-gray-600">
+                {line}
+              </p>
+            ))}
+          </div>
+        ))}
+      </div>
+
       <div className="text-center space-y-1">
         <p className="text-base font-bold text-gray-600">
           2031年2月の借金完済まで：
