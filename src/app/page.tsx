@@ -47,9 +47,9 @@ const LIFE_MILESTONES: {
     lines: ["事業、恋愛、親孝行の3つを目標に動き出す"],
   },
   {
-    date: "2027年1月（40歳）",
+    date: "2027年1月31日（40歳）",
     lines: ["家計が少し安定し、ウィズを始めた"],
-    targetYearMonth: "2027-01",
+    targetDate: "2027-01-31",
   },
   {
     date: "2027年10月27日まで（40歳のうち）",
@@ -593,13 +593,6 @@ export default function HomePage() {
       </div>
 
       <div className="text-center space-y-1">
-        <p className="text-base font-bold text-gray-600">
-          2027年5月26日の月5万達成まで：
-          <span className="text-rose-500">
-            残り{getMonthsDaysUntilJST("2027-05-26").months}か月
-            {getMonthsDaysUntilJST("2027-05-26").days}日
-          </span>
-        </p>
         <span className="text-3xl font-bold">{totalPoints}積上完了</span>
       </div>
 
