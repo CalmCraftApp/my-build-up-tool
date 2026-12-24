@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { getTodayJST, formatDateJST, getDaysUntilJST, getYearsMonthsUntilJST, getMonthsDaysUntilJST, addDaysJST } from "@/lib/date-utils";
+import { getTodayJST, formatDateJST, getDaysUntilJST, getMonthsUntilJST, getMonthsDaysUntilJST, addDaysJST } from "@/lib/date-utils";
 
 type Task = {
   id: string;
@@ -36,7 +36,12 @@ type DayResponse = {
   titles: Title[];
 };
 
-const LIFE_MILESTONES: { date: string; lines: string[] }[] = [
+const LIFE_MILESTONES: {
+  date: string;
+  lines: string[];
+  targetDate?: string;
+  targetYearMonth?: string;
+}[] = [
   {
     date: "2026年12月23日（40歳）：現在",
     lines: ["事業、恋愛、親孝行の3つを目標に動き出す"],
@@ -44,22 +49,27 @@ const LIFE_MILESTONES: { date: string; lines: string[] }[] = [
   {
     date: "2027年1月（40歳）",
     lines: ["家計が少し安定し、ウィズを始めた"],
+    targetYearMonth: "2027-01",
   },
   {
     date: "2027年10月27日まで（40歳のうち）",
     lines: ["SaaS事業で安定して月5万円を稼いだ"],
+    targetDate: "2027-10-27",
   },
   {
     date: "2028年10月27日まで（41歳のうち）",
     lines: ["最高のセフレと定期的に最高のセックスをした"],
+    targetDate: "2028-10-27",
   },
   {
     date: "2029年12月23日（43歳）",
     lines: [
       "月手取り100万円、月売上250万円を達成",
+      "借金完済(もし月4万2千円を維持/再借入れしないの場合は2031年2月完済)",
       "親をロサンゼルスのドジャース観戦に連れて行った",
       "（大谷翔平は35歳、10年契約の6年目）",
     ],
+    targetDate: "2029-12-23",
   },
   {
     date: "2032年12月23日（46歳）",
@@ -68,6 +78,7 @@ const LIFE_MILESTONES: { date: string; lines: string[] }[] = [
       "バイトを完全に辞める",
       "大津に移住する（ネバーランド大津グランベイ）",
     ],
+    targetDate: "2032-12-23",
   },
   {
     date: "2057年12月23日（71歳）：男性の健康寿命",
@@ -76,6 +87,7 @@ const LIFE_MILESTONES: { date: string; lines: string[] }[] = [
       "心配がゼロで、ストレスのない生活",
       "時間、お金、人間関係の自由がある",
     ],
+    targetDate: "2057-12-23",
   },
 ];
 
@@ -548,28 +560,33 @@ export default function HomePage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
       <div className="space-y-4 rounded border border-gray-200 bg-gray-50 p-4">
-        {LIFE_MILESTONES.map((m, i) => (
-          <div key={i}>
-            <p className="text-sm font-bold text-gray-800">{m.date}</p>
-            {m.lines.map((line, j) => (
-              <p key={j} className="text-sm text-gray-600">
-                {line}
+        {LIFE_MILESTONES.map((m, i) => {
+          let remaining: string | null = null;
+          if (m.targetDate) {
+            const { months, days } = getMonthsDaysUntilJST(m.targetDate);
+            remaining = `残り${months}か月${days}日`;
+          } else if (m.targetYearMonth) {
+            const months = getMonthsUntilJST(m.targetYearMonth);
+            remaining = `残り${months}か月`;
+          }
+
+          return (
+            <div key={i}>
+              <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm font-bold text-gray-800">
+                <span>{m.date}</span>
+                {remaining && <span className="text-rose-500">{remaining}</span>}
               </p>
-            ))}
-          </div>
-        ))}
+              {m.lines.map((line, j) => (
+                <p key={j} className="text-sm text-gray-600">
+                  {line}
+                </p>
+              ))}
+            </div>
+          );
+        })}
       </div>
 
       <div className="text-center space-y-1">
-        <p className="text-base font-bold text-gray-600">
-          2031年2月の借金完済まで：
-          <span className="text-rose-500">
-            残り{getYearsMonthsUntilJST("2031-02").years}年
-            {getYearsMonthsUntilJST("2031-02").months}か月
-          </span>
-          <br />
-          月4万2千円を維持/再借入れしない
-        </p>
         <p className="text-base font-bold text-gray-600">
           2027年5月26日の月5万達成まで：
           <span className="text-rose-500">
