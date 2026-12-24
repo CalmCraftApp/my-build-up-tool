@@ -564,10 +564,16 @@ export default function HomePage() {
           let remaining: string | null = null;
           if (m.targetDate) {
             const { months, days } = getMonthsDaysUntilJST(m.targetDate);
-            remaining = `残り${months}か月${days}日`;
+            remaining =
+              months >= 12
+                ? `残り${Math.floor(months / 12)}年${months % 12}か月${days}日`
+                : `残り${months}か月${days}日`;
           } else if (m.targetYearMonth) {
             const months = getMonthsUntilJST(m.targetYearMonth);
-            remaining = `残り${months}か月`;
+            remaining =
+              months >= 12
+                ? `残り${Math.floor(months / 12)}年${months % 12}か月`
+                : `残り${months}か月`;
           }
 
           return (
