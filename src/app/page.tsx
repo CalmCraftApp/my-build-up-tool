@@ -50,7 +50,7 @@ const LIFE_MILESTONES: { date: string; lines: string[] }[] = [
     lines: ["SaaS事業で安定して月5万円を稼いだ"],
   },
   {
-    date: "41歳まで",
+    date: "2028年10月27日まで（41歳のうち）",
     lines: ["最高のセフレと定期的に最高のセックスをした"],
   },
   {
