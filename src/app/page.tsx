@@ -563,6 +563,8 @@ export default function HomePage() {
         しんどいけど、めんどくさいけど、残り生きれて40年。自分のやりたいと思うことをやる。
         <br />
         そのためには、「戦略」「行動」「悩まない力」が不可欠。
+        <br />
+        目標に向けて邁進している時点で、私はすでに成功している。
       </div>
 
       <div className="space-y-4 rounded border border-gray-200 bg-gray-50 p-4">
