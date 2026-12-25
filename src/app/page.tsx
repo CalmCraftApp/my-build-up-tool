@@ -560,7 +560,9 @@ export default function HomePage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
       <div className="rounded border border-gray-300 bg-gray-800 p-4 text-sm font-medium leading-relaxed text-white">
-        しんどいけど、めんどくさいけど、残り生きれて40年。自分のやりたいと思うことをやる。その度には、戦略と行動が不可欠。
+        しんどいけど、めんどくさいけど、残り生きれて40年。自分のやりたいと思うことをやる。
+        <br />
+        そのためには、「戦略」「行動」「悩まない力」が不可欠。
       </div>
 
       <div className="space-y-4 rounded border border-gray-200 bg-gray-50 p-4">
