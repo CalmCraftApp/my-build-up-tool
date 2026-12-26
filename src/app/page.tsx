@@ -600,6 +600,22 @@ export default function HomePage() {
         })}
       </div>
 
+      <div className="space-y-1 rounded border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
+        <p className="font-bold text-gray-800">【私に必要なお金/月】</p>
+        <p>家賃：40万円(ネバーランド大津GRANBAY14万円。余裕持って)</p>
+        <p>水道光熱費：3万円</p>
+        <p>携帯：7,000円</p>
+        <p>諸経費・雑費：100,000円</p>
+        <p>親への仕送り：100,000円</p>
+        <p>食費：465,000円(1日1万5千円使える)</p>
+        <p>旅費：20万円(年間240万)</p>
+        <p>貯金60万</p>
+        <p>・・・・・・・</p>
+        <p className="font-bold text-gray-800">
+          1,902,000円(月手取り200万必要。月売上500万必要)
+        </p>
+      </div>
+
       <div className="text-center space-y-1">
         <span className="text-3xl font-bold">{totalPoints}積上完了</span>
       </div>
